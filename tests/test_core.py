@@ -4,7 +4,7 @@ import datetime
 
 from singer_sdk.testing import get_tap_test_class
 
-from tap_tapnoaaghcn.tap import TapTapNoaaGhcn
+from tap_noaa_ghcn.tap import TapNoaaGhcn
 
 SAMPLE_CONFIG = {
     "start_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
@@ -13,8 +13,8 @@ SAMPLE_CONFIG = {
 
 
 # Run standard built-in tap tests from the SDK:
-TestTapTapNoaaGhcn = get_tap_test_class(
-    tap_class=TapTapNoaaGhcn,
+TestTapNoaaGhcn = get_tap_test_class(
+    tap_class=TapNoaaGhcn,
     config=SAMPLE_CONFIG,
 )
 

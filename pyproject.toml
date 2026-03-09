@@ -6,14 +6,14 @@ requires = [
 build-backend = "hatchling.build"
 
 [project]
-name = "tap-tapnoaaghcn"
+name = "tap-noaa-ghcn"
 version = "0.0.1"
-description = "Singer tap for TapNoaaGhcn, built with the Meltano Singer SDK."
+description = "Singer tap for NoaaGhcn, built with the Meltano Singer SDK."
 readme = "README.md"
 authors = [{ name = "Matt Elgazar", email = "melgazar9@gmail.com" }]
 keywords = [
     "ELT",
-    "TapNoaaGhcn",
+    "NoaaGhcn",
 ]
 classifiers = [
     "Intended Audience :: Developers",
@@ -40,7 +40,7 @@ s3 = [
 
 [project.scripts]
 # CLI declaration
-tap-tapnoaaghcn = 'tap_tapnoaaghcn.tap:TapTapNoaaGhcn.cli'
+tap-noaa-ghcn = 'tap_noaa_ghcn.tap:TapNoaaGhcn.cli'
 
 [dependency-groups]
 dev = [
@@ -128,7 +128,7 @@ env_list = [
 runner = "uv-venv-lock-runner"
 pass_env = [
     "GITHUB_*",
-    "TAP_TAPNOAAGHCN_*",
+    "TAP_NOAA_GHCN_*",
 ]
 dependency_groups = [ "test" ]
 commands = [ [ "pytest", { replace = "posargs", default = [ "tests" ], extend = true } ] ]
@@ -136,6 +136,6 @@ commands = [ [ "pytest", { replace = "posargs", default = [ "tests" ], extend = 
 [tool.tox.env.typing]
 dependency_groups = [ "test", "typing" ]
 commands = [
-    [ "mypy", { replace = "posargs", default = [ "tap_tapnoaaghcn", "tests" ], extend = true } ],
-    [ "ty", "check", { replace = "posargs", default = [ "tap_tapnoaaghcn", "tests" ], extend = true } ],
+    [ "mypy", { replace = "posargs", default = [ "tap_noaa_ghcn", "tests" ], extend = true } ],
+    [ "ty", "check", { replace = "posargs", default = [ "tap_noaa_ghcn", "tests" ], extend = true } ],
 ]

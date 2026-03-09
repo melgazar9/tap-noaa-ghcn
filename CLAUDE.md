@@ -1,24 +1,24 @@
-# AGENTS.md - AI Agent Development Guide for tap-tapnoaaghcn
+# AGENTS.md - AI Agent Development Guide for tap-noaa-ghcn
 
 This document provides guidance for AI coding agents and developers working on this Singer tap.
 
 ## Project Overview
 
 - **Project Type**: Singer Tap
-- **Source**: TapNoaaGhcn
+- **Source**: NoaaGhcn
 - **Stream Type**: REST
 - **Authentication**: API Key
 - **Framework**: Meltano Singer SDK
 
 ## Architecture
 
-This tap follows the Singer specification and uses the Meltano Singer SDK to extract data from TapNoaaGhcn.
+This tap follows the Singer specification and uses the Meltano Singer SDK to extract data from NoaaGhcn.
 
 ### Key Components
 
-1. **Tap Class** (`tap_tapnoaaghcn/tap.py`): Main entry point, defines streams and configuration
-1. **Client** (`tap_tapnoaaghcn/client.py`): Handles API communication and authentication
-1. **Streams** (`tap_tapnoaaghcn/streams.py`): Define data streams and their schemas
+1. **Tap Class** (`tap_noaa_ghcn/tap.py`): Main entry point, defines streams and configuration
+1. **Client** (`tap_noaa_ghcn/client.py`): Handles API communication and authentication
+1. **Streams** (`tap_noaa_ghcn/streams.py`): Define data streams and their schemas
    ## Development Guidelines for AI Agents
 
 ### Understanding Singer Concepts
@@ -35,7 +35,7 @@ Before making changes, ensure you understand these Singer concepts:
 
 #### Adding a New Stream
 
-1. Define stream class in `tap_tapnoaaghcn/streams.py`
+1. Define stream class in `tap_noaa_ghcn/streams.py`
 1. Set `name`, `path`, `primary_keys`, and `replication_key` (set this to `None` if not applicable)
 1. Define schema using `PropertiesList` or JSON Schema
 1. Register stream in the tap's `discover_streams()` method
@@ -43,7 +43,7 @@ Before making changes, ensure you understand these Singer concepts:
 Example:
 
 ```python
-class MyNewStream(TapNoaaGhcnStream):
+class MyNewStream(NoaaGhcnStream):
     name = "my_new_stream"
     path = "/api/v1/my_resource"
     primary_keys = ["id"]
@@ -72,7 +72,7 @@ The SDK provides built-in pagination classes. **Use these instead of overriding 
    ```python
    from singer_sdk.pagination import SimpleHeaderPaginator
 
-   class MyStream(TapNoaaGhcnStream):
+   class MyStream(NoaaGhcnStream):
        def get_new_paginator(self):
            return SimpleHeaderPaginator()
    ```
@@ -82,7 +82,7 @@ The SDK provides built-in pagination classes. **Use these instead of overriding 
    ```python
    from singer_sdk.pagination import HeaderLinkPaginator
 
-   class MyStream(TapNoaaGhcnStream):
+   class MyStream(NoaaGhcnStream):
        def get_new_paginator(self):
            return HeaderLinkPaginator()
    ```
@@ -92,7 +92,7 @@ The SDK provides built-in pagination classes. **Use these instead of overriding 
    ```python
    from singer_sdk.pagination import JSONPathPaginator
 
-   class MyStream(TapNoaaGhcnStream):
+   class MyStream(NoaaGhcnStream):
        def get_new_paginator(self):
            return JSONPathPaginator("$.pagination.next_token")
    ```
@@ -102,7 +102,7 @@ The SDK provides built-in pagination classes. **Use these instead of overriding 
    ```python
    from singer_sdk.pagination import SinglePagePaginator
 
-   class MyStream(TapNoaaGhcnStream):
+   class MyStream(NoaaGhcnStream):
        def get_new_paginator(self):
            return SinglePagePaginator()
    ```
@@ -128,7 +128,7 @@ class MyCustomPaginator(PageNumberPaginator):
         return None
 
 # Use in stream
-class MyStream(TapNoaaGhcnStream):
+class MyStream(NoaaGhcnStream):
     def get_new_paginator(self):
         return MyCustomPaginator(start_value=1)
 ```
@@ -196,8 +196,8 @@ config_jsonschema = th.PropertiesList(
 Example test with config:
 
 ```bash
-tap-tapnoaaghcn --config config.json --discover
-tap-tapnoaaghcn --config config.json --catalog catalog.json
+tap-noaa-ghcn --config config.json --discover
+tap-noaa-ghcn --config config.json --catalog catalog.json
 ```
 
 ### Keeping meltano.yml and Tap Settings in Sync
@@ -213,14 +213,14 @@ When this tap is used with Meltano, the settings defined in `meltano.yml` must s
 
 **How to sync:**
 
-1. Update `config_jsonschema` in `tap_tapnoaaghcn/tap.py`
+1. Update `config_jsonschema` in `tap_noaa_ghcn/tap.py`
 1. Update the corresponding `settings` block in `meltano.yml`
 1. Update `.env.example` with the new environment variable
 
 Example - adding a new `batch_size` setting:
 
 ```python
-# tap_tapnoaaghcn/tap.py
+# tap_noaa_ghcn/tap.py
 config_jsonschema = th.PropertiesList(
     th.Property("api_url", th.StringType, required=True),
     th.Property("api_key", th.StringType, required=True, secret=True),
@@ -232,7 +232,7 @@ config_jsonschema = th.PropertiesList(
 # meltano.yml
 plugins:
   extractors:
-    - name: tap-tapnoaaghcn
+    - name: tap-noaa-ghcn
       settings:
         - name: api_url
           kind: string
@@ -246,9 +246,9 @@ plugins:
 
 ```bash
 # .env.example
-TAP_TAPNOAAGHCN_API_URL=https://api.example.com
-TAP_TAPNOAAGHCN_API_KEY=your_api_key_here
-TAP_TAPNOAAGHCN_BATCH_SIZE=100  # New setting
+TAP_NOAAGHCN_API_URL=https://api.example.com
+TAP_NOAAGHCN_API_KEY=your_api_key_here
+TAP_NOAAGHCN_BATCH_SIZE=100  # New setting
 ```
 
 **Setting kind mappings:**
@@ -302,8 +302,8 @@ Any properties with `secret=True` should be marked with `sensitive: true` in `me
 ## File Structure
 
 ```
-tap-tapnoaaghcn/
-├── tap_tapnoaaghcn/
+tap-noaa-ghcn/
+├── tap_noaa_ghcn/
 │   ├── __init__.py
 │   ├── tap.py          # Main tap class
 │   ├── client.py       # API client

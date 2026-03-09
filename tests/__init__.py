@@ -1,1 +1,1 @@
-"""Test suite for tap-tapnoaaghcn."""
+"""Test suite for tap-noaa-ghcn."""

@@ -1,6 +1,6 @@
-# tap-tapnoaaghcn
+# tap-noaa-ghcn
 
-`tap-tapnoaaghcn` is a Singer tap for TapNoaaGhcn.
+`tap-noaa-ghcn` is a Singer tap for NoaaGhcn.
 
 Built with the [Meltano Tap SDK](https://sdk.meltano.com) for Singer Taps.
 
@@ -13,13 +13,13 @@ Developer TODO: Update the below as needed to correctly describe the install pro
 Install from PyPI:
 
 ```bash
-uv tool install tap-tapnoaaghcn
+uv tool install tap-noaa-ghcn
 ```
 
 Install from GitHub:
 
 ```bash
-uv tool install git+https://github.com/ORG_NAME/tap-tapnoaaghcn.git@main
+uv tool install git+https://github.com/ORG_NAME/tap-noaa-ghcn.git@main
 ```
 
 -->
@@ -34,7 +34,7 @@ Developer TODO: Provide a list of config options accepted by the tap.
 This section can be created by copy-pasting the CLI output from:
 
 ```
-tap-tapnoaaghcn --about --format=markdown
+tap-noaa-ghcn --about --format=markdown
 ```
 -->
 
@@ -42,7 +42,7 @@ A full list of supported settings and capabilities for this
 tap is available by running:
 
 ```bash
-tap-tapnoaaghcn --about
+tap-noaa-ghcn --about
 ```
 
 ### Configure using environment variables
@@ -59,14 +59,14 @@ Developer TODO: If your tap requires special access on the source system, or any
 
 ## Usage
 
-You can easily run `tap-tapnoaaghcn` by itself or in a pipeline using [Meltano](https://meltano.com/).
+You can easily run `tap-noaa-ghcn` by itself or in a pipeline using [Meltano](https://meltano.com/).
 
 ### Executing the Tap Directly
 
 ```bash
-tap-tapnoaaghcn --version
-tap-tapnoaaghcn --help
-tap-tapnoaaghcn --config CONFIG --discover > ./catalog.json
+tap-noaa-ghcn --version
+tap-noaa-ghcn --help
+tap-noaa-ghcn --config CONFIG --discover > ./catalog.json
 ```
 
 ## Developer Resources
@@ -93,10 +93,10 @@ then run:
 uv run pytest
 ```
 
-You can also test the `tap-tapnoaaghcn` CLI interface directly using `uv run`:
+You can also test the `tap-noaa-ghcn` CLI interface directly using `uv run`:
 
 ```bash
-uv run tap-tapnoaaghcn --help
+uv run tap-noaa-ghcn --help
 ```
 
 ### Testing with [Meltano](https://www.meltano.com)
@@ -117,10 +117,10 @@ Use Meltano to run an EL pipeline:
 uv tool install meltano
 
 # Test invocation
-meltano invoke tap-tapnoaaghcn --version
+meltano invoke tap-noaa-ghcn --version
 
 # Run a test EL pipeline
-meltano run tap-tapnoaaghcn target-jsonl
+meltano run tap-noaa-ghcn target-jsonl
 ```
 
 ### SDK Dev Guide
