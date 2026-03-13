@@ -1,7 +1,7 @@
-"""NoaaGhcn entry point."""
+"""NOAA GHCN entry point."""
 
 from __future__ import annotations
 
-from tap_noaa_ghcn.tap import TapNoaaGhcn
+from tap_noaa_ghcn.tap import TapNOAAGHCN
 
-TapNoaaGhcn.cli()
+TapNOAAGHCN.cli()

@@ -1,13 +1,13 @@
-send_anonymous_usage_stats: true
+version: 1
+send_anonymous_usage_stats: false
 project_id: "tap-noaa-ghcn"
 default_environment: test
-requires_meltano: ">=4.0"
 environments:
 - name: test
 plugins:
   extractors:
-  - name: "tap-noaa-ghcn"
-    namespace: "tap_noaa_ghcn"
+  - name: tap-noaa-ghcn
+    namespace: tap_noaa_ghcn
     pip_url: -e .
     capabilities:
     - state
@@ -15,32 +15,108 @@ plugins:
     - discover
     - about
     - stream-maps
-    - structured-logging
 
-    # TODO: Declare settings and their types here:
     settings:
-    - name: username
-      label: Username
-      description: The username to use for authentication
-
-    - name: password
+    - name: token
       kind: password
-      label: Password
-      description: The password to use for authentication
+      label: NOAA CDO API Token
+      description: NOAA CDO API token (register at https://www.ncdc.noaa.gov/cdo-web/token)
       sensitive: true
+
+    - name: api_url
+      kind: string
+      label: API URL
+      description: NOAA CDO API base URL
+      value: "https://www.ncei.noaa.gov/cdo-web/api/v2"
+
+    - name: datasets
+      kind: array
+      label: Datasets
+      description: "Which datasets to extract. ['*'] = all. Default: ['GHCND']"
+
+    - name: station_ids
+      kind: array
+      label: Station IDs
+      description: "Which stations. ['*'] = all stations. Specific: ['GHCND:USW00094728']"
+
+    - name: location_ids
+      kind: array
+      label: Location IDs
+      description: "Filter stations by location (e.g., ['FIPS:37'] for North Carolina)"
+
+    - name: datatype_ids
+      kind: array
+      label: Data Type IDs
+      description: "Which data types. ['*'] = all. ['TMAX', 'TMIN', 'PRCP'] = specific"
 
     - name: start_date
       kind: date_iso8601
       label: Start Date
-      description: Initial date to start extracting data from
+      description: Earliest observation date to sync (YYYY-MM-DD)
 
-    # TODO: Declare required settings here:
+    - name: end_date
+      kind: date_iso8601
+      label: End Date
+      description: Latest observation date (YYYY-MM-DD). Defaults to today.
+
+    - name: units
+      kind: string
+      label: Units
+      description: "Unit system: 'metric' or 'standard'"
+
+    - name: convert_units
+      kind: boolean
+      label: Convert Units
+      description: "Convert raw values (tenths of °C -> °C, etc.)"
+
+    - name: parse_attributes
+      kind: boolean
+      label: Parse Attributes
+      description: "Parse attributes string into measurement_flag, quality_flag, etc."
+
+    - name: max_requests_per_second
+      kind: integer
+      label: Max Requests Per Second
+      description: "Max requests per second (NOAA limit is 5)"
+
+    - name: daily_request_limit
+      kind: integer
+      label: Daily Request Limit
+      description: "Stop before hitting NOAA's 10,000/day limit"
+
+    - name: page_size
+      kind: integer
+      label: Page Size
+      description: "Records per page (NOAA max is 1000)"
+
+    - name: strict_mode
+      kind: boolean
+      label: Strict Mode
+      description: "If true, fail on any non-retriable API error"
+
     settings_group_validation:
-    - [username, password]
+    - [token]
 
-    # TODO: Declare default configuration values here:
+    select:
+    - datasets.*
+    - data_categories.*
+    - data_types.*
+    - location_categories.*
+    - locations.*
+    - stations.*
+    - observation_data.*
+
     config:
-      start_date: 6 months ago
+      token: ${NOAA_CDO_TOKEN}
+      datasets: ["GHCND"]
+      station_ids: ["*"]
+      datatype_ids: ["TMAX", "TMIN", "TAVG", "PRCP", "SNOW", "SNWD", "AWND"]
+      start_date: "1900-01-01"
+      units: "metric"
+      convert_units: true
+      parse_attributes: true
+      max_requests_per_second: 4
+      page_size: 1000
 
   loaders:
   - name: target-jsonl

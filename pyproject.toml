@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 [project]
 name = "tap-noaa-ghcn"
 version = "0.0.1"
-description = "Singer tap for NoaaGhcn, built with the Meltano Singer SDK."
+description = "Singer tap for NOAA Climate Data Online (CDO) Web Services - GHCN and related datasets"
 readme = "README.md"
 authors = [{ name = "Matt Elgazar", email = "melgazar9@gmail.com" }]
 keywords = [
@@ -30,6 +30,7 @@ requires-python = ">=3.10"
 dependencies = [
     "singer-sdk~=0.53.5",
     "requests~=2.32.3",
+    "backoff>=2.2.1,<3.0.0",
     "typing-extensions>=4.5.0; python_version < '3.13'",
 ]
 
@@ -40,7 +41,7 @@ s3 = [
 
 [project.scripts]
 # CLI declaration
-tap-noaa-ghcn = 'tap_noaa_ghcn.tap:TapNoaaGhcn.cli'
+tap-noaa-ghcn = 'tap_noaa_ghcn.tap:TapNOAAGHCN.cli'
 
 [dependency-groups]
 dev = [
