@@ -17,6 +17,17 @@ from tap_noaa_ghcn.client import NOAAStream
 logger = logging.getLogger(__name__)
 
 
+class _DatasetFilterMixin:
+    """Shared _build_query_params for streams that filter by configured dataset."""
+
+    def _build_query_params(self, context: Context | None) -> dict:
+        params: dict[str, t.Any] = {}
+        datasets = self.config.get("datasets", [])  # type: ignore[attr-defined]
+        if datasets and datasets != ["*"]:
+            params["datasetid"] = datasets[0]
+        return params
+
+
 class DatasetsStream(NOAAStream):
     """Available NOAA datasets (GHCND, GSOM, GSOY, NORMAL_DLY, etc.).
 
@@ -40,7 +51,7 @@ class DatasetsStream(NOAAStream):
     ).to_dict()
 
 
-class DataCategoriesStream(NOAAStream):
+class DataCategoriesStream(_DatasetFilterMixin, NOAAStream):
     """Data categories available in NOAA CDO (e.g., TEMP, PRCP, WIND).
 
     Endpoint: GET /v2/datacategories
@@ -57,16 +68,8 @@ class DataCategoriesStream(NOAAStream):
         th.Property("name", th.StringType, description="Human-readable category name"),
     ).to_dict()
 
-    def _build_query_params(self, context: Context | None) -> dict:
-        """Optionally filter by configured datasets."""
-        params: dict[str, t.Any] = {}
-        datasets = self.config.get("datasets", [])
-        if datasets and datasets != ["*"]:
-            params["datasetid"] = datasets[0]
-        return params
 
-
-class DataTypesStream(NOAAStream):
+class DataTypesStream(_DatasetFilterMixin, NOAAStream):
     """Specific measurement types available (e.g., TMAX, TMIN, PRCP, SNOW).
 
     Endpoint: GET /v2/datatypes
@@ -85,14 +88,6 @@ class DataTypesStream(NOAAStream):
         th.Property("mindate", th.StringType, description="Earliest available date (YYYY-MM-DD)"),
         th.Property("maxdate", th.StringType, description="Latest available date (YYYY-MM-DD)"),
     ).to_dict()
-
-    def _build_query_params(self, context: Context | None) -> dict:
-        """Optionally filter by configured datasets."""
-        params: dict[str, t.Any] = {}
-        datasets = self.config.get("datasets", [])
-        if datasets and datasets != ["*"]:
-            params["datasetid"] = datasets[0]
-        return params
 
 
 class LocationCategoriesStream(NOAAStream):
@@ -114,7 +109,7 @@ class LocationCategoriesStream(NOAAStream):
     ).to_dict()
 
 
-class LocationsStream(NOAAStream):
+class LocationsStream(_DatasetFilterMixin, NOAAStream):
     """Geographic locations (countries, states, cities, climate divisions).
 
     Endpoint: GET /v2/locations
@@ -134,16 +129,8 @@ class LocationsStream(NOAAStream):
         th.Property("maxdate", th.StringType, description="Latest available date (YYYY-MM-DD)"),
     ).to_dict()
 
-    def _build_query_params(self, context: Context | None) -> dict:
-        """Optionally filter by configured datasets and location categories."""
-        params: dict[str, t.Any] = {}
-        datasets = self.config.get("datasets", [])
-        if datasets and datasets != ["*"]:
-            params["datasetid"] = datasets[0]
-        return params
 
-
-class StationsStream(NOAAStream):
+class StationsStream(_DatasetFilterMixin, NOAAStream):
     """Weather stations with geographic coordinates and data coverage.
 
     Endpoint: GET /v2/stations
@@ -172,10 +159,7 @@ class StationsStream(NOAAStream):
 
     def _build_query_params(self, context: Context | None) -> dict:
         """Filter stations by dataset and location if configured."""
-        params: dict[str, t.Any] = {}
-        datasets = self.config.get("datasets", [])
-        if datasets and datasets != ["*"]:
-            params["datasetid"] = datasets[0]
+        params = super()._build_query_params(context)
         location_ids = self.config.get("location_ids")
         if location_ids:
             params["locationid"] = location_ids[0]

@@ -1,116 +1,89 @@
 # tap-noaa-ghcn
 
-`tap-noaa-ghcn` is a Singer tap for NoaaGhcn.
+`tap-noaa-ghcn` is a Singer tap for the [NOAA Climate Data Online (CDO) API v2](https://www.ncdc.noaa.gov/cdo-web/webservices/v2), built with the [Meltano Singer SDK](https://sdk.meltano.com).
 
-Built with the [Meltano Tap SDK](https://sdk.meltano.com) for Singer Taps.
+It extracts historical weather observations from the Global Historical Climatology Network (GHCN) and related NOAA datasets.
 
-<!--
+## Available Streams
 
-Developer TODO: Update the below as needed to correctly describe the install procedure. For instance, if you do not have a PyPI repo, or if you want users to directly install from your git repo, you can modify this step as appropriate.
+| Stream | Description |
+|--------|-------------|
+| `datasets` | Available NOAA datasets (GHCND, GSOM, etc.) |
+| `data_categories` | Categories of data types |
+| `data_types` | Individual data type definitions (TMAX, TMIN, PRCP, etc.) |
+| `location_categories` | Location category metadata |
+| `locations` | Geographic locations (countries, states, etc.) |
+| `stations` | Weather station metadata |
+| `observation_data` | Actual weather observations (the main data stream) |
 
 ## Installation
-
-Install from PyPI:
-
-```bash
-uv tool install tap-noaa-ghcn
-```
 
 Install from GitHub:
 
 ```bash
-uv tool install git+https://github.com/ORG_NAME/tap-noaa-ghcn.git@main
+uv tool install git+https://github.com/melgazar9/tap-noaa-ghcn.git@main
 ```
-
--->
 
 ## Configuration
 
-### Accepted Config Options
+### Prerequisites
 
-<!--
-Developer TODO: Provide a list of config options accepted by the tap.
+Register for a free API token at https://www.ncdc.noaa.gov/cdo-web/token
 
-This section can be created by copy-pasting the CLI output from:
+### Settings
 
-```
-tap-noaa-ghcn --about --format=markdown
-```
--->
-
-A full list of supported settings and capabilities for this
-tap is available by running:
-
-```bash
-tap-noaa-ghcn --about
-```
+| Setting | Required | Default | Description |
+|---------|----------|---------|-------------|
+| `token` | Yes | — | NOAA CDO API token |
+| `api_url` | No | `https://www.ncei.noaa.gov/cdo-web/api/v2` | API base URL |
+| `datasets` | No | `["GHCND"]` | Datasets to extract. `["*"]` = all available |
+| `station_ids` | No | `["*"]` | Stations to extract. `["*"]` = all stations |
+| `location_ids` | No | — | Filter stations by location (e.g., `["FIPS:37"]` for North Carolina) |
+| `datatype_ids` | No | `["*"]` | Data types to extract. `["*"]` = all |
+| `start_date` | No | `1900-01-01` | Earliest observation date (YYYY-MM-DD) |
+| `end_date` | No | today | Latest observation date (YYYY-MM-DD) |
+| `units` | No | `metric` | Unit system: `metric` or `standard` |
+| `convert_units` | No | `true` | Convert raw values (tenths of °C to °C, etc.) |
+| `parse_attributes` | No | `true` | Parse attributes string into measurement_flag, quality_flag, source_flag, time_of_observation |
+| `max_requests_per_second` | No | `4` | Max requests/sec (NOAA limit is 5) |
+| `daily_request_limit` | No | `9500` | Stop before hitting NOAA's 10,000/day limit |
+| `page_size` | No | `1000` | Records per page (NOAA max is 1000) |
+| `strict_mode` | No | `false` | If true, fail on any non-retriable API error |
 
 ### Configure using environment variables
 
-This Singer tap will automatically import any environment variables within the working directory's
-`.env` if the `--config=ENV` is provided, such that config values will be considered if a matching
-environment variable is set either in the terminal context or in the `.env` file.
+This tap will automatically import environment variables from the working directory's `.env` file when `--config=ENV` is provided.
 
-### Source Authentication and Authorization
+```bash
+# .env
+NOAA_CDO_TOKEN=your_token_here
+```
 
-<!--
-Developer TODO: If your tap requires special access on the source system, or any special authentication requirements, provide those here.
--->
+### Example config.json
+
+```json
+{
+  "token": "your_token_here",
+  "datasets": ["GHCND"],
+  "station_ids": ["GHCND:USW00094728"],
+  "datatype_ids": ["TMAX", "TMIN", "PRCP"],
+  "start_date": "2020-01-01",
+  "units": "metric"
+}
+```
 
 ## Usage
-
-You can easily run `tap-noaa-ghcn` by itself or in a pipeline using [Meltano](https://meltano.com/).
 
 ### Executing the Tap Directly
 
 ```bash
 tap-noaa-ghcn --version
 tap-noaa-ghcn --help
-tap-noaa-ghcn --config CONFIG --discover > ./catalog.json
+tap-noaa-ghcn --config config.json --discover > ./catalog.json
+tap-noaa-ghcn --config config.json
 ```
 
-## Developer Resources
-
-Follow these instructions to contribute to this project.
-
-### Initialize your Development Environment
-
-Prerequisites:
-
-- Python 3.10+
-- [uv](https://docs.astral.sh/uv/)
-
-```bash
-uv sync
-```
-
-### Create and Run Tests
-
-Create tests within the `tests` subfolder and
-then run:
-
-```bash
-uv run pytest
-```
-
-You can also test the `tap-noaa-ghcn` CLI interface directly using `uv run`:
-
-```bash
-uv run tap-noaa-ghcn --help
-```
-
-### Testing with [Meltano](https://www.meltano.com)
-
-_**Note:** This tap will work in any Singer environment and does not require Meltano.
-Examples here are for convenience and to streamline end-to-end orchestration scenarios._
-
-<!--
-Developer TODO:
-Your project comes with a custom `meltano.yml` project file already created. Open the `meltano.yml` and follow any "TODO" items listed in
-the file.
--->
-
-Use Meltano to run an EL pipeline:
+### With Meltano
 
 ```bash
 # Install meltano
@@ -123,7 +96,22 @@ meltano invoke tap-noaa-ghcn --version
 meltano run tap-noaa-ghcn target-jsonl
 ```
 
+## Developer Resources
+
+### Setup
+
+Prerequisites: Python 3.10+, [uv](https://docs.astral.sh/uv/)
+
+```bash
+uv sync
+```
+
+### Tests
+
+```bash
+uv run pytest
+```
+
 ### SDK Dev Guide
 
-See the [dev guide](https://sdk.meltano.com/en/latest/dev_guide.html) for more instructions on how to use the SDK to
-develop your own taps and targets.
+See the [dev guide](https://sdk.meltano.com/en/latest/dev_guide.html) for more on building taps and targets with the Singer SDK.

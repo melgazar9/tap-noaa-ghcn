@@ -3,16 +3,21 @@
 from __future__ import annotations
 
 import re
-import uuid
+
+
+# Pre-compiled regexes for to_snake_case (avoids recompilation per key)
+_RE_CAMEL_SPLIT = re.compile(r"(?<!^)(?=[A-Z])")
+_RE_NON_ALNUM = re.compile(r"[^a-zA-Z0-9_]")
+_RE_MULTI_UNDERSCORE = re.compile(r"_+")
 
 
 def to_snake_case(string: str) -> str:
     """Convert a camelCase or PascalCase string to snake_case."""
     if not string:
         return string
-    string = re.sub(r"(?<!^)(?=[A-Z])", "_", string).lower()
-    string = re.sub(r"[^a-zA-Z0-9_]", "_", string)
-    string = re.sub(r"_+", "_", string)
+    string = _RE_CAMEL_SPLIT.sub("_", string).lower()
+    string = _RE_NON_ALNUM.sub("_", string)
+    string = _RE_MULTI_UNDERSCORE.sub("_", string)
     return string.strip("_")
 
 
@@ -23,12 +28,6 @@ def clean_json_keys(data):
     if isinstance(data, list):
         return [clean_json_keys(item) for item in data]
     return data
-
-
-def generate_surrogate_key(data: dict, namespace=uuid.NAMESPACE_DNS) -> str:
-    """Generate a UUID5 surrogate key from all record field values."""
-    key_string = "|".join(str(data.get(f, "")) for f in sorted(data.keys()))
-    return str(uuid.uuid5(namespace, key_string))
 
 
 def parse_attributes(attr_str: str | None) -> dict:
@@ -69,9 +68,18 @@ def parse_attributes(attr_str: str | None) -> dict:
 
 
 # Data types where raw integer values represent tenths of the unit
-_TENTHS_TEMPERATURE_TYPES = frozenset({"TMAX", "TMIN", "TAVG", "TOBS"})
-_TENTHS_PRECIPITATION_TYPES = frozenset({"PRCP"})
-_TENTHS_WIND_TYPES = frozenset({"AWND", "WSF2", "WSF5", "WSFG", "WSFI"})
+_TENTHS_TYPES = frozenset({
+    # Temperature (tenths of °C)
+    "TMAX", "TMIN", "TAVG", "TOBS",
+    # Precipitation (tenths of mm)
+    "PRCP",
+    # Wind speed (tenths of m/s)
+    "AWND", "WSF2", "WSF5", "WSFG", "WSFI",
+})
+
+# Subsets for unit label lookup
+_TEMPERATURE_TYPES = frozenset({"TMAX", "TMIN", "TAVG", "TOBS"})
+_WIND_TYPES = frozenset({"AWND", "WSF2", "WSF5", "WSFG", "WSFI"})
 
 
 def convert_value(value_raw: int | float | None, datatype: str) -> float | None:
@@ -85,26 +93,23 @@ def convert_value(value_raw: int | float | None, datatype: str) -> float | None:
     """
     if value_raw is None:
         return None
-    if datatype in _TENTHS_TEMPERATURE_TYPES:
-        return value_raw / 10.0
-    if datatype in _TENTHS_PRECIPITATION_TYPES:
-        return value_raw / 10.0
-    if datatype in _TENTHS_WIND_TYPES:
+    if datatype in _TENTHS_TYPES:
         return value_raw / 10.0
     return float(value_raw)
 
 
 def get_unit_label(datatype: str) -> str:
     """Return the human-readable unit label for a NOAA data type."""
-    if datatype in _TENTHS_TEMPERATURE_TYPES:
+    if datatype in _TEMPERATURE_TYPES:
         return "°C"
-    if datatype in _TENTHS_PRECIPITATION_TYPES:
-        return "mm"
-    if datatype in _TENTHS_WIND_TYPES:
+    if datatype in _WIND_TYPES:
         return "m/s"
-    if datatype in {"SNOW", "SNWD"}:
+    if datatype in {"PRCP", "SNOW", "SNWD"}:
         return "mm"
     return "raw"
+
+
+_TEN_YEAR_DATASETS = frozenset({"GSOM", "GSOY", "NORMAL_MLY", "NORMAL_ANN"})
 
 
 def max_date_range_years(dataset_id: str) -> int:
@@ -114,7 +119,6 @@ def max_date_range_years(dataset_id: str) -> int:
     - Annual and monthly datasets (GSOM, GSOY, NORMAL_MLY, NORMAL_ANN): 10-year max
     - All other datasets (GHCND, PRECIP_15, PRECIP_HLY, NORMAL_DLY, etc.): 1-year max
     """
-    ten_year_datasets = frozenset({"GSOM", "GSOY", "NORMAL_MLY", "NORMAL_ANN"})
-    if dataset_id.upper() in ten_year_datasets:
+    if dataset_id.upper() in _TEN_YEAR_DATASETS:
         return 10
     return 1

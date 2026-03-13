@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import logging
 import typing as t
-from datetime import datetime
+from datetime import date
 
 from singer_sdk import typing as th
 from singer_sdk.helpers.types import Context
@@ -78,6 +78,7 @@ class ObservationDataStream(NOAAStream):
             return []
 
         station_ids_config = self.config.get("station_ids", ["*"])
+        today_str = date.today().isoformat()
 
         partitions = []
         for station in cached_stations:
@@ -95,7 +96,7 @@ class ObservationDataStream(NOAAStream):
             partitions.append({
                 "station_id": station_id,
                 "station_mindate": station.get("mindate", "1900-01-01"),
-                "station_maxdate": station.get("maxdate", datetime.today().strftime("%Y-%m-%d")),
+                "station_maxdate": station.get("maxdate", today_str),
             })
 
         logger.info("ObservationDataStream: %d station partitions to process.", len(partitions))
@@ -107,12 +108,13 @@ class ObservationDataStream(NOAAStream):
             return
 
         station_id = context["station_id"]
+        today_str = date.today().isoformat()
         station_mindate = context.get("station_mindate", "1900-01-01")
-        station_maxdate = context.get("station_maxdate", datetime.today().strftime("%Y-%m-%d"))
+        station_maxdate = context.get("station_maxdate", today_str)
 
         # Determine effective date range (intersection of station range and config range)
         cfg_start = self.config.get("start_date", "1900-01-01")
-        cfg_end = self.config.get("end_date", datetime.today().strftime("%Y-%m-%d"))
+        cfg_end = self.config.get("end_date", today_str)
 
         effective_start = max(station_mindate, str(cfg_start)[:10])
         effective_end = min(station_maxdate, str(cfg_end)[:10])
